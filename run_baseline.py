@@ -9,8 +9,8 @@ from corrupt import load_clean, make_task
 from score import build_expected, score
 
 RESULTS = Path("results")
+CTYPES = ["dates", "category_typos", "missing_sentinel"]
 
-# which columns each corruption type is allowed to hit
 TARGETS = {
     "dates": ["Order Date", "Ship Date"],
     "category_typos": ["City", "State", "Sub-Category"],
@@ -20,11 +20,9 @@ SEVERITIES = [0.05, 0.2, 0.5]
 
 
 def make_plan(seed):
-    """Random but reproducible mix of 2-3 corruptions for one task."""
     rng = np.random.default_rng(1000 + seed)
-    types = list(TARGETS)
-    n = rng.integers(2, 4)                       # 2 or 3 corruptions
-    chosen = rng.choice(types, size=n, replace=False)
+    n = rng.integers(2, 4)
+    chosen = rng.choice(CTYPES, size=n, replace=False)
     plan = []
     for ctype in chosen:
         col = rng.choice(TARGETS[ctype])
@@ -47,28 +45,34 @@ def main(n_tasks=20, out_name="baseline.csv"):
         t0 = time.time()
         try:
             out, attempts, err = run_agent(messy, run_name=f"task{seed}")
-        except Exception as e:                    # e.g. Ollama crashed
+        except Exception as e:
             out, attempts, err = None, 0, f"agent crashed: {e}"
         elapsed = time.time() - t0
 
+        row = {"task": seed, "plan": str(plan), "success": err is None,
+               "attempts": attempts, "seconds": round(elapsed, 1)}
         if err:
-            repair, damage = 0.0, None
+            row["repair_rate"], row["damage_rate"] = 0.0, None
+            by_type = {m["type"]: 0.0 for m in manifests}
         else:
             s = score(build_expected(clean_df, manifests), out, manifests)
-            repair, damage = s["repair_rate"], s["damage_rate"]
+            row["repair_rate"], row["damage_rate"] = s["repair_rate"], s["damage_rate"]
+            by_type = s["repair_by_type"]
+        for t in CTYPES:
+            row[f"repair_{t}"] = by_type.get(t)          # empty if task didn't use it
 
-        row = {"task": seed, "plan": str(plan), "success": err is None,
-               "attempts": attempts, "repair_rate": repair,
-               "damage_rate": damage, "seconds": round(elapsed, 1)}
         rows.append(row)
-        pd.DataFrame(rows).to_csv(out_path, index=False)   # save after every task
-        print(f"-> repair={repair:.3f} damage={damage} attempts={attempts} ({elapsed:.0f}s)")
+        pd.DataFrame(rows).to_csv(out_path, index=False)
+        print(f"-> repair={row['repair_rate']:.3f} damage={row['damage_rate']} "
+              f"by_type={by_type} ({elapsed:.0f}s)")
 
     df = pd.DataFrame(rows)
     print("\n===== SUMMARY =====")
     print(f"tasks: {len(df)} | success: {df.success.mean():.0%}")
     print(f"repair: {df.repair_rate.mean():.3f} ± {df.repair_rate.std():.3f}")
     print(f"damage: {df.damage_rate.mean():.3f} (successful runs only)")
+    for t in CTYPES:
+        print(f"  repair_{t}: {df[f'repair_{t}'].mean():.3f}")
     print(f"avg attempts: {df.attempts.mean():.2f} | avg time: {df.seconds.mean():.0f}s")
 
 

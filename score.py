@@ -24,19 +24,25 @@ def same(e, f):
 
 def score(expected, fixed, manifests):
     if fixed.shape != expected.shape:
-        return {"repair_rate": 0.0, "damage_rate": 1.0, "error": "shape changed"}
+        return {"repair_rate": 0.0, "damage_rate": 1.0, "error": "shape changed",
+                "repair_by_type": {}, "damage_by_col": {}}
 
-    corrupted = set()
+    corrupted = {}                                   # (row, col) -> corruption type
     for m in manifests:
         for r in m["rows"]:
-            corrupted.add((r, m["col"]))
+            corrupted[(r, m["col"])] = m["type"]
 
     repaired = damaged = n_clean = 0
     damage_by_col = {}
+    type_total, type_fixed = {}, {}
     for col in expected.columns:
         for r, (e, f) in enumerate(zip(expected[col], fixed[col])):
-            if (r, col) in corrupted:
-                repaired += same(e, f)
+            ctype = corrupted.get((r, col))
+            if ctype:
+                ok = same(e, f)
+                repaired += ok
+                type_total[ctype] = type_total.get(ctype, 0) + 1
+                type_fixed[ctype] = type_fixed.get(ctype, 0) + ok
             else:
                 n_clean += 1
                 if not same(e, f):
@@ -46,18 +52,6 @@ def score(expected, fixed, manifests):
     return {
         "repair_rate": repaired / len(corrupted),
         "damage_rate": damaged / n_clean,
+        "repair_by_type": {t: type_fixed[t] / type_total[t] for t in type_total},
         "damage_by_col": damage_by_col,
     }
-
-
-if __name__ == "__main__":
-    from corrupt import load_clean, make_task
-    clean = load_clean()
-    plan = [("dates", "Order Date", 0.2),
-            ("category_typos", "City", 0.2),
-            ("missing_sentinel", "Sales", 0.1)]
-    messy, manifests = make_task(clean, plan, seed=42)
-    expected = build_expected(clean, manifests)
-
-    print("Lazy agent:", score(expected, messy, manifests))
-    print("Perfect agent:", score(expected, expected, manifests))

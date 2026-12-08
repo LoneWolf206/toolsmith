@@ -1,21 +1,21 @@
-task,plan,success,attempts,repair_rate,damage_rate,seconds
-0,"[('category_typos', 'Sub-Category', 0.2), ('missing_sentinel', 'Sales', 0.05)]",True,1,0.36467702371218313,6.330716637123322e-05,40.8
-1,"[('missing_sentinel', 'Sales', 0.05), ('category_typos', 'Sub-Category', 0.5), ('dates', 'Order Date', 0.05)]",True,1,0.12534059945504086,0.0,12.1
-2,"[('dates', 'Ship Date', 0.2), ('missing_sentinel', 'Sales', 0.2), ('category_typos', 'Sub-Category', 0.2)]",True,1,0.5629364673820474,6.45801410195443e-05,51.7
-3,"[('category_typos', 'City', 0.2), ('dates', 'Ship Date', 0.2)]",True,1,0.08763413387838528,0.04664283060921248,27.4
-4,"[('category_typos', 'City', 0.5), ('missing_sentinel', 'Sales', 0.2), ('dates', 'Order Date', 0.2)]",True,1,0.3383287920072661,6.571322747529781e-05,24.0
-5,"[('dates', 'Ship Date', 0.05), ('missing_sentinel', 'Sales', 0.2)]",True,1,0.8107113654946853,0.05071479546030065,66.5
-6,"[('dates', 'Order Date', 0.2), ('missing_sentinel', 'Sales', 0.05), ('category_typos', 'State', 0.5)]",True,1,0.2564032697547684,0.0,13.1
-7,"[('dates', 'Ship Date', 0.2), ('missing_sentinel', 'Sales', 0.05)]",True,1,0.1500408830744072,0.045074702456318054,22.0
-8,"[('dates', 'Ship Date', 0.05), ('category_typos', 'City', 0.5)]",True,1,0.07245030652052759,6.439564685427266e-05,16.7
-9,"[('category_typos', 'City', 0.2), ('missing_sentinel', 'Sales', 0.05), ('dates', 'Ship Date', 0.5)]",True,1,0.04782016348773842,0.0,58.0
-10,"[('missing_sentinel', 'Sales', 0.5), ('dates', 'Order Date', 0.5), ('category_typos', 'Sub-Category', 0.5)]",True,1,0.5080370521727285,6.810302129767212e-05,12.4
-11,"[('dates', 'Order Date', 0.05), ('missing_sentinel', 'Sales', 0.2)]",True,1,0.750204415372036,0.0,23.1
-12,"[('category_typos', 'City', 0.2), ('dates', 'Ship Date', 0.5), ('missing_sentinel', 'Sales', 0.2)]",True,1,0.5975249772933696,0.0,23.4
-13,"[('missing_sentinel', 'Sales', 0.5), ('category_typos', 'Sub-Category', 0.5)]",True,1,0.5005108295872497,0.03064045092360018,28.0
-14,"[('dates', 'Ship Date', 0.05), ('missing_sentinel', 'Sales', 0.5), ('category_typos', 'City', 0.2)]",True,1,0.5573569482288828,0.0,15.0
-15,"[('missing_sentinel', 'Sales', 0.2), ('dates', 'Order Date', 0.05), ('category_typos', 'Sub-Category', 0.05)]",True,1,0.6572402044293015,0.0,34.3
-16,"[('missing_sentinel', 'Sales', 0.2), ('dates', 'Order Date', 0.2), ('category_typos', 'City', 0.2)]",True,1,0.5125191619826265,0.0,31.1
-17,"[('dates', 'Ship Date', 0.05), ('category_typos', 'State', 0.2), ('missing_sentinel', 'Sales', 0.05)]",True,1,0.15979557069846678,0.0,31.1
-18,"[('dates', 'Ship Date', 0.5), ('missing_sentinel', 'Sales', 0.5), ('category_typos', 'Sub-Category', 0.2)]",True,1,0.3133248190719455,0.029764619322984125,36.3
-19,"[('missing_sentinel', 'Sales', 0.2), ('dates', 'Order Date', 0.2)]",True,1,0.7575370464997445,0.0,17.1
+task,plan,success,attempts,seconds,repair_rate,damage_rate,repair_dates,repair_category_typos,repair_missing_sentinel
+0,"[('category_typos', 'Sub-Category', 0.2), ('missing_sentinel', 'Sales', 0.05)]",True,1,28.3,0.36467702371218313,6.330716637123322e-05,,0.2774655084312724,0.7137014314928425
+1,"[('missing_sentinel', 'Sales', 0.05), ('category_typos', 'Sub-Category', 0.5), ('dates', 'Order Date', 0.05)]",True,1,10.4,0.12534059945504086,0.0,0.7443762781186094,0.0,0.7607361963190185
+2,"[('dates', 'Ship Date', 0.2), ('missing_sentinel', 'Sales', 0.2), ('category_typos', 'Sub-Category', 0.2)]",True,1,51.2,0.5629364673820474,6.45801410195443e-05,0.9376596831885539,0.0025549310168625446,0.7485947879407256
+3,"[('category_typos', 'City', 0.2), ('dates', 'Ship Date', 0.2)]",True,1,27.5,0.08763413387838528,0.04664283060921248,0.17526826775677057,0.0,
+4,"[('category_typos', 'City', 0.5), ('missing_sentinel', 'Sales', 0.2), ('dates', 'Order Date', 0.2)]",True,1,24.4,0.3383287920072661,6.571322747529781e-05,0.7802759325498212,0.0,0.7424629535002555
+5,"[('dates', 'Ship Date', 0.05), ('missing_sentinel', 'Sales', 0.2)]",True,1,67.3,0.8107113654946853,0.05071479546030065,0.053169734151329244,,1.0
+6,"[('dates', 'Order Date', 0.2), ('missing_sentinel', 'Sales', 0.05), ('category_typos', 'State', 0.5)]",True,1,12.1,0.2564032697547684,0.0,0.7731221257026061,0.0012259910093992644,0.7423312883435583
+7,"[('dates', 'Ship Date', 0.2), ('missing_sentinel', 'Sales', 0.05)]",True,1,21.6,0.1500408830744072,0.045074702456318054,0.0,,0.7505112474437627
+8,"[('dates', 'Ship Date', 0.05), ('category_typos', 'City', 0.5)]",True,1,15.5,0.07245030652052759,6.439564685427266e-05,0.7975460122699386,0.0,
+9,"[('category_typos', 'City', 0.2), ('missing_sentinel', 'Sales', 0.05), ('dates', 'Ship Date', 0.5)]",True,1,57.6,0.04782016348773842,0.0,0.0,0.0,0.7177914110429447
+10,"[('missing_sentinel', 'Sales', 0.5), ('dates', 'Order Date', 0.5), ('category_typos', 'Sub-Category', 0.5)]",True,1,11.1,0.5080370521727285,6.810302129767212e-05,0.7752349816101348,0.0,0.7488761749080507
+11,"[('dates', 'Order Date', 0.05), ('missing_sentinel', 'Sales', 0.2)]",True,1,22.2,0.750204415372036,0.0,0.7423312883435583,,0.7521716913643332
+12,"[('category_typos', 'City', 0.2), ('dates', 'Ship Date', 0.5), ('missing_sentinel', 'Sales', 0.2)]",True,1,22.5,0.5975249772933696,0.0,0.7709440130772375,0.0,0.7613694430250383
+13,"[('missing_sentinel', 'Sales', 0.5), ('category_typos', 'Sub-Category', 0.5)]",True,1,29.7,0.5005108295872497,0.03064045092360018,,0.001021659174499387,1.0
+14,"[('dates', 'Ship Date', 0.05), ('missing_sentinel', 'Sales', 0.5), ('category_typos', 'City', 0.2)]",True,1,14.2,0.5573569482288828,0.0,0.9366053169734151,0.0,0.7423375561912546
+15,"[('missing_sentinel', 'Sales', 0.2), ('dates', 'Order Date', 0.05), ('category_typos', 'Sub-Category', 0.05)]",True,1,33.4,0.6572402044293015,0.0,0.9366053169734151,0.0,0.7516607051609606
+16,"[('missing_sentinel', 'Sales', 0.2), ('dates', 'Order Date', 0.2), ('category_typos', 'City', 0.2)]",True,1,29.5,0.5125191619826265,0.0,0.7746550843127236,0.0,0.7629024016351559
+17,"[('dates', 'Ship Date', 0.05), ('category_typos', 'State', 0.2), ('missing_sentinel', 'Sales', 0.05)]",True,1,30.4,0.15979557069846678,0.0,0.18609406952965235,0.0,0.7730061349693251
+18,"[('dates', 'Ship Date', 0.5), ('missing_sentinel', 'Sales', 0.5), ('category_typos', 'Sub-Category', 0.2)]",True,1,36.1,0.3133248190719455,0.029764619322984125,0.0,0.0,0.7519411524315488
+19,"[('missing_sentinel', 'Sales', 0.2), ('dates', 'Order Date', 0.2)]",True,1,17.1,0.7575370464997445,0.0,0.7756770567194686,,0.7393970362800204
