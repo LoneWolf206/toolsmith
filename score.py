@@ -56,3 +56,6 @@ if __name__ == "__main__":
 
     print("Lazy agent (changes nothing):", score(expected, messy, manifests))
     print("Perfect agent:", score(expected, expected, manifests))
+    vandal = expected.copy()
+    vandal["City"] = vandal["City"].str.lower()
+    print("Vandal agent:", score(expected, vandal, manifests))
