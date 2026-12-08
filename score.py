@@ -1,25 +1,25 @@
 import numpy as np
 import pandas as pd
 
+
 def build_expected(clean_df, manifests):
     expected = clean_df.copy()
     for m in manifests:
         if m["type"] == "missing_sentinel":
             expected.loc[m["rows"], m["col"]] = np.nan
-            pass
     return expected
 
+
 def same(e, f):
-    """Is the agent's value f correct, given expected value e?"""
-    if pd.isna(e) and pd.isna(f):          # both missing → correct
+    if pd.isna(e) and pd.isna(f):
         return True
-    if pd.isna(e) or pd.isna(f):           # only one missing → wrong
+    if pd.isna(e) or pd.isna(f):
         return False
     if isinstance(e, (float, np.floating)):
         if not isinstance(f, (int, float, np.number)):
-            return False                   # "333.0" as text doesn't count
+            return False
         return abs(e - f) < 1e-6
-    return e == f                          # dates and strings: exact match
+    return e == f
 
 
 def score(expected, fixed, manifests):
@@ -32,18 +32,23 @@ def score(expected, fixed, manifests):
             corrupted.add((r, m["col"]))
 
     repaired = damaged = n_clean = 0
+    damage_by_col = {}
     for col in expected.columns:
         for r, (e, f) in enumerate(zip(expected[col], fixed[col])):
             if (r, col) in corrupted:
                 repaired += same(e, f)
             else:
                 n_clean += 1
-                damaged += not same(e, f)
+                if not same(e, f):
+                    damaged += 1
+                    damage_by_col[col] = damage_by_col.get(col, 0) + 1
 
     return {
         "repair_rate": repaired / len(corrupted),
         "damage_rate": damaged / n_clean,
+        "damage_by_col": damage_by_col,
     }
+
 
 if __name__ == "__main__":
     from corrupt import load_clean, make_task
@@ -54,8 +59,5 @@ if __name__ == "__main__":
     messy, manifests = make_task(clean, plan, seed=42)
     expected = build_expected(clean, manifests)
 
-    print("Lazy agent (changes nothing):", score(expected, messy, manifests))
+    print("Lazy agent:", score(expected, messy, manifests))
     print("Perfect agent:", score(expected, expected, manifests))
-    vandal = expected.copy()
-    vandal["City"] = vandal["City"].str.lower()
-    print("Vandal agent:", score(expected, vandal, manifests))
