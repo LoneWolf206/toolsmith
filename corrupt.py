@@ -53,10 +53,55 @@ def corrupt_dates(df, col, severity, rng):
                 "severity": severity, "details": details}
     return df, manifest
 
+def make_typo(word, rng):
+    kind = rng.integers(4)
+    if len(word) < 5 and kind >= 2:      # short words: only case/whitespace
+        kind = rng.integers(2)
+
+    if kind == 0:
+        return word.upper()
+    elif kind == 1:
+        sub = rng.integers(3)
+        if sub == 0:
+            return word + " "
+        elif sub == 1:
+            return " " + word
+        else:
+            return " " + word + " "
+    elif kind == 2:
+        i = rng.integers(len(word))
+        return word[:i] + word[i+1:]
+    elif kind == 3:
+        i = rng.integers(len(word) - 1)   # so i+1 always exists
+        return word[:i] + word[i+1] + word[i] + word[i+2:]
+
+
+def corrupt_category_typos(df, col, severity, rng):
+    df = df.copy()
+    rows = _pick_rows(df, severity, rng)
+    valid = set(df[col].unique())         # all real categories
+    details = []
+    for r in rows:
+        original = df.at[r, col]
+        for attempt in range(10):         # retry loop
+            typo = make_typo(original, rng)
+            if typo != original and typo not in valid:
+                break
+        else:
+            continue                      # 10 failures → leave row clean
+        df.at[r, col] = typo
+        details.append({"row": int(r), "original": original, "typo": typo})
+    manifest = {"type": "category_typos", "col": col,
+                "rows": [d["row"] for d in details],
+                "severity": severity, "details": details}
+    return df, manifest      
+    
+
 
 CORRUPTIONS = {
     "missing_sentinel": corrupt_missing_sentinel,
-    "dates": corrupt_dates
+    "dates": corrupt_dates,
+    "category_typos": corrupt_category_typos
 }
 
 
@@ -71,12 +116,11 @@ def make_task(clean_df, plan, seed):
 
 if __name__ == "__main__":
     df = load_clean()
-    plan = [("dates", "Order Date", 0.3)]
+    plan = [("category_typos", "City", 0.2)]
     a, m1 = make_task(df, plan, seed=42)
     b, m2 = make_task(df, plan, seed=42)
     print("Same output both runs:", a.equals(b))
     rows = m1[0]["rows"][:10]
     print("Corrupted rows:", rows)
-    print(a.loc[rows, "Order Date"])
-    print("Original values:")
-    print(df.loc[rows, "Order Date"]) 
+    for r in rows:
+        print(repr(a.at[r, "City"]), "<-", repr(df.at[r, "City"]))
