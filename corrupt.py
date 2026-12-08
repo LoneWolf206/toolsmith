@@ -116,7 +116,11 @@ def make_task(clean_df, plan, seed):
 
 if __name__ == "__main__":
     df = load_clean()
-    plan = [("category_typos", "City", 0.2)]
+    plan = [
+    ("dates", "Order Date", 0.2),
+    ("category_typos", "City", 0.2),
+    ("missing_sentinel", "Sales", 0.1)
+    ]
     a, m1 = make_task(df, plan, seed=42)
     b, m2 = make_task(df, plan, seed=42)
     print("Same output both runs:", a.equals(b))
@@ -124,3 +128,4 @@ if __name__ == "__main__":
     print("Corrupted rows:", rows)
     for r in rows:
         print(repr(a.at[r, "City"]), "<-", repr(df.at[r, "City"]))
+    print(a[["Order Date", "City", "Sales"]].sample(15, random_state=1))
