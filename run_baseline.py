@@ -47,7 +47,7 @@ def tool_usage(code, tool_names):
     return used, redefined
 
 
-def main(n_tasks=20, out_name="baseline.csv", library_path=None):
+def main(n_tasks=20, out_name="baseline.csv", library_path=None, start=0):
     RESULTS.mkdir(exist_ok=True)
     out_path = RESULTS / out_name
     clean_df = load_clean()
@@ -56,7 +56,7 @@ def main(n_tasks=20, out_name="baseline.csv", library_path=None):
         print(f"Using FROZEN library with {len(lib.tools)} tools: {list(lib.tools)}")
     rows = []
 
-    for seed in range(n_tasks):
+    for seed in range(start, start + n_tasks):
         plan = make_plan(seed)
         messy, manifests = make_task(clean_df, plan, seed=seed)
         print(f"\n=== Task {seed}: {plan}")
@@ -102,4 +102,7 @@ def main(n_tasks=20, out_name="baseline.csv", library_path=None):
 
 
 if __name__ == "__main__":
-    main(out_name="with_library_v2.csv", library_path="library_store")
+    # tasks 0-19 already done; add tasks 20-59 for both setups (test seeds never overlap
+    # training 100-139 or validation 500+)
+    main(start=20, n_tasks=40, out_name="baseline_v2_more.csv")
+    main(start=20, n_tasks=40, out_name="with_library_v2_more.csv", library_path="library_store")
