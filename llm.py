@@ -17,6 +17,9 @@ PROVIDER = os.environ.get("LLM_PROVIDER", "ollama")     # "ollama", "groq" or "c
 # ======================
 
 OLLAMA_MODEL = "qwen3.5:9b"
+# Thinking mode for the local model: off by default (fast, what all results so far used).
+# Turn on for one run in PowerShell:  $env:OLLAMA_THINK = "1"
+OLLAMA_THINK = os.environ.get("OLLAMA_THINK", "0") == "1"
 GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b")
 GROQ_BIG_MODEL = "openai/gpt-oss-120b"
 CEREBRAS_MODEL = os.environ.get("CEREBRAS_MODEL", "gpt-oss-120b")
@@ -33,16 +36,18 @@ def _chat_ollama(messages, model, temperature, max_tokens):
     resp = ollama.chat(
         model=model,
         messages=messages,
-        think=False,
+        think=OLLAMA_THINK,
         options={
             "temperature": temperature,
-            "num_ctx": 8192,          # context window: prompt + history + answer
-            "num_predict": max_tokens,
+            # thinking needs far more room: it counts toward both limits
+            "num_ctx": 12288 if OLLAMA_THINK else 8192,
+            "num_predict": max(max_tokens, 8000) if OLLAMA_THINK else max_tokens,
             "seed": 0,
         },
     )
+    thought = len(getattr(resp.message, "thinking", None) or "")
     print(f"[ollama] done: {resp.done_reason} | in: {resp.prompt_eval_count} "
-          f"| out: {resp.eval_count} tokens")
+          f"| out: {resp.eval_count} tokens" + (f" | thinking: {thought} chars" if OLLAMA_THINK else ""))
     return resp.message.content
 
 

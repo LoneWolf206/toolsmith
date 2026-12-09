@@ -1,0 +1,44 @@
+{
+  "parse_date": {
+    "sig": "parse_date(value: Union[str, float, int])",
+    "doc": "Convert a string or numeric date representation to a pandas Timestamp. [Verified on columns like: Order Date, Ship Date.]",
+    "source": "import pandas as pd\nimport numpy as np\nfrom typing import Union, List\n\ndef parse_date(value: Union[str, float, int]) -> Union[pd.Timestamp, None]:\n    \"\"\"Convert a string or numeric date representation to a pandas Timestamp.\"\"\"\n    if pd.isna(value):\n        return None\n    \n    # Handle integer timestamps (Unix epoch seconds)\n    if isinstance(value, (int, float)) and value > 1e9:\n        try:\n            return pd.to_datetime(int(value), unit='s')\n        except (ValueError, OverflowError):\n            pass\n\n    s = str(value).strip()\n    if not s:\n        return None\n    \n    # Try standard pandas parsing which handles many formats including 'YYYY-MM-DD'\n    try:\n        return pd.to_datetime(s)\n    except Exception:\n        return None",
+    "origin_task": "library_store_b:140",
+    "uses": 0,
+    "retired": false,
+    "history": [
+      {
+        "source": "import pandas as pd\nimport numpy as np\nimport re\nfrom datetime import datetime\n\ndef parse_date(value):\n    \"\"\"Convert a string value to a pandas Timestamp, handling various formats and errors.\"\"\"\n    if isinstance(value, (pd.Timestamp, datetime)):\n        return value\n    \n    if pd.isna(value) or value == '' or value is None:\n        return np.nan\n    \n    # Remove surrounding quotes if present in the string representation\n    clean_val = str(value).strip().strip(\"'\\\"\")\n    \n    if not clean_val:\n        return np.nan\n\n    # Try standard pandas parsing first (handles ISO, US formats, etc.)\n    try:\n        return pd.to_datetime(clean_val, errors='coerce')\n    except Exception:\n        pass\n    \n    # Handle specific legacy string formats found in the data\n    # Format: \"03 Jul 2017\" or \"Jul 30, 15\"\n    if re.match(r'^[A-Za-z]+\\s+\\d{1,2},?\\s+\\d{4}$', clean_val):\n        try:\n            return pd.to_datetime(clean_val, format='%B %d, %Y')\n        except Exception:\n            pass\n            \n    # Format: \"07/03/2017\" (MM/DD/YYYY)\n    if re.match(r'^\\d{1,2}/\\d{1,2}/\\d{4}$', clean_val):\n        try:\n            return pd.to_datetime(clean_val, format='%m/%d/%Y')\n        except Exception:\n            pass\n            \n    # Format: Unix timestamp (integer string)\n    if re.match(r'^-?\\d+$', clean_val):\n        try:\n            return pd.to_datetime(int(clean_val), unit='s')\n        except Exception:\n            pass\n\n    # If all else fails, return NaN\n    return np.nan",
+        "doc": "Convert a string value to a pandas Timestamp, handling various formats and errors. [Verified on columns like: Order Date, Ship Date.]",
+        "origin_task": "library_store:100"
+      }
+    ]
+  },
+  "clean_sales": {
+    "sig": "clean_sales(series)",
+    "doc": "Clean the Sales column by converting valid numbers to float and replacing invalid entries with NaN. [Verified on columns like: Sales.]",
+    "source": "import pandas as pd\nimport numpy as np\n\ndef clean_sales(series):\n    \"\"\"Clean the Sales column by converting valid numbers to float and replacing invalid entries with NaN.\"\"\"\n    # Replace known non-numeric strings with NaN\n    series = series.replace(['', 'N/A', '?'], np.nan)\n    # Attempt conversion to numeric, coercing errors to NaN\n    return pd.to_numeric(series, errors='coerce')",
+    "origin_task": "library_store:103",
+    "uses": 0,
+    "retired": false,
+    "history": []
+  },
+  "clean_product_name": {
+    "sig": "clean_product_name(series)",
+    "doc": "Clean Product Name column by removing leading/trailing whitespace. [Verified on columns like: City, State, Sub-Category.]",
+    "source": "import pandas as pd\nimport numpy as np\n\ndef clean_product_name(series):\n    \"\"\"Clean Product Name column by removing leading/trailing whitespace.\"\"\"\n    return series.str.strip()",
+    "origin_task": "library_store:121",
+    "uses": 0,
+    "retired": false,
+    "history": []
+  },
+  "clean_state": {
+    "sig": "clean_state(series)",
+    "doc": "Clean State column by fixing common typos and standardizing casing. [Verified on columns like: City, Sub-Category.] [Damages State: do NOT use there.]",
+    "source": "import pandas as pd\nimport numpy as np\n\ndef clean_state(series):\n    \"\"\"Clean State column by fixing common typos and standardizing casing.\"\"\"\n    mapping = {\n        \"New Meixco\": \"New Mexico\",\n        \"Ne Mexico\": \"New Mexico\",\n        \"Oklahoa\": \"Oklahoma\",\n        \"Oklaohma\": \"Oklahoma\",\n        \"New Jrsey\": \"New Jersey\",\n        \"Kentucy\": \"Kentucky\",\n        \"Illinosi\": \"Illinois\",\n        \"Missisippi\": \"Mississippi\",\n        \"Washingon\": \"Washington\"\n    }\n    return series.replace(mapping).str.strip().str.title()",
+    "origin_task": "library_store:122",
+    "uses": 0,
+    "retired": false,
+    "history": []
+  }
+}

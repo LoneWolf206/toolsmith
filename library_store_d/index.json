@@ -1,0 +1,11 @@
+{
+  "parse_date": {
+    "sig": "parse_date(value)",
+    "doc": "Convert a string value to a pandas Timestamp, handling various formats and errors. [Verified on columns like: Order Date, Ship Date.]",
+    "source": "import pandas as pd\nimport numpy as np\nimport re\nfrom datetime import datetime\n\ndef parse_date(value):\n    \"\"\"Convert a string value to a pandas Timestamp, handling various formats and errors.\"\"\"\n    if isinstance(value, (pd.Timestamp, datetime)):\n        return value\n    \n    if pd.isna(value) or value == '' or value is None:\n        return np.nan\n    \n    # Remove surrounding quotes if present in the string representation\n    clean_val = str(value).strip().strip(\"'\\\"\")\n    \n    if not clean_val:\n        return np.nan\n\n    # Try standard pandas parsing first (handles ISO, US formats, etc.)\n    try:\n        return pd.to_datetime(clean_val, errors='coerce')\n    except Exception:\n        pass\n    \n    # Handle specific legacy string formats found in the data\n    # Format: \"03 Jul 2017\" or \"Jul 30, 15\"\n    if re.match(r'^[A-Za-z]+\\s+\\d{1,2},?\\s+\\d{4}$', clean_val):\n        try:\n            return pd.to_datetime(clean_val, format='%B %d, %Y')\n        except Exception:\n            pass\n            \n    # Format: \"07/03/2017\" (MM/DD/YYYY)\n    if re.match(r'^\\d{1,2}/\\d{1,2}/\\d{4}$', clean_val):\n        try:\n            return pd.to_datetime(clean_val, format='%m/%d/%Y')\n        except Exception:\n            pass\n            \n    # Format: Unix timestamp (integer string)\n    if re.match(r'^-?\\d+$', clean_val):\n        try:\n            return pd.to_datetime(int(clean_val), unit='s')\n        except Exception:\n            pass\n\n    # If all else fails, return NaN\n    return np.nan",
+    "origin_task": 100,
+    "uses": 0,
+    "retired": false,
+    "history": []
+  }
+}
