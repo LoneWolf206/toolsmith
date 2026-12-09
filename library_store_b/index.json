@@ -1,0 +1,51 @@
+{
+  "parse_date": {
+    "sig": "parse_date(value: Union[str, float, int])",
+    "doc": "Convert a string or numeric date representation to a pandas Timestamp.",
+    "source": "import pandas as pd\nimport numpy as np\nfrom typing import Union, List\n\ndef parse_date(value: Union[str, float, int]) -> Union[pd.Timestamp, None]:\n    \"\"\"Convert a string or numeric date representation to a pandas Timestamp.\"\"\"\n    if pd.isna(value):\n        return None\n    \n    # Handle integer timestamps (Unix epoch seconds)\n    if isinstance(value, (int, float)) and value > 1e9:\n        try:\n            return pd.to_datetime(int(value), unit='s')\n        except (ValueError, OverflowError):\n            pass\n\n    s = str(value).strip()\n    if not s:\n        return None\n    \n    # Try standard pandas parsing which handles many formats including 'YYYY-MM-DD'\n    try:\n        return pd.to_datetime(s)\n    except Exception:\n        return None",
+    "origin_task": 140,
+    "uses": 0
+  },
+  "clean_ship_date": {
+    "sig": "clean_ship_date(val)",
+    "doc": "Convert a single Ship Date value to Timestamp or NaN.",
+    "source": "import pandas as pd\nimport numpy as np\nfrom typing import Union\n\ndef clean_ship_date(val):\n    \"\"\"Convert a single Ship Date value to Timestamp or NaN.\"\"\"\n    if pd.isna(val):\n        return np.nan\n    val_str = str(val).strip()\n    if not val_str:\n        return np.nan\n    \n    # Check for numeric timestamp (Unix epoch seconds)\n    try:\n        ts_val = float(val_str)\n        if 10**8 <= ts_val <= 2*10**9: \n            return parse_date(ts_val)\n    except ValueError:\n        pass\n        \n    # Try parsing string date formats\n    try:\n        return parse_date(val_str)\n    except Exception:\n        return np.nan",
+    "origin_task": 149,
+    "uses": 0
+  },
+  "clean_sales": {
+    "sig": "clean_sales(val)",
+    "doc": "Convert a single Sales value to float or NaN.",
+    "source": "import pandas as pd\nimport numpy as np\nfrom typing import Union\n\ndef clean_sales(val):\n    \"\"\"Convert a single Sales value to float or NaN.\"\"\"\n    if pd.isna(val):\n        return np.nan\n    val_str = str(val).strip()\n    if not val_str or val_str in ['?', 'N/A', '']:\n        return np.nan\n    try:\n        return float(val_str)\n    except ValueError:\n        return np.nan",
+    "origin_task": 149,
+    "uses": 0
+  },
+  "clean_date_str": {
+    "sig": "clean_date_str(val: Union[str, float, int])",
+    "doc": "Convert a date string or numeric representation to Timestamp using parse_date helper.",
+    "source": "import pandas as pd\nimport numpy as np\nfrom typing import Union\n\ndef clean_date_str(val: Union[str, float, int]) -> pd.Timestamp:\n    \"\"\"Convert a date string or numeric representation to Timestamp using parse_date helper.\"\"\"\n    # The summary shows mixed formats in 'Order Date' column (strings like '03/16/2018', ints like 1522108800, and Timestamps)\n    # We use the provided parse_date helper which handles string or numeric inputs.\n    return parse_date(val)",
+    "origin_task": 163,
+    "uses": 0
+  },
+  "clean_sales_val": {
+    "sig": "clean_sales_val(val: Union[str, float, int])",
+    "doc": "Convert Sales value to float or NaN using clean_sales helper.",
+    "source": "import pandas as pd\nimport numpy as np\nfrom typing import Union\n\ndef clean_sales_val(val: Union[str, float, int]) -> float:\n    \"\"\"Convert Sales value to float or NaN using clean_sales helper.\"\"\"\n    return clean_sales(val)",
+    "origin_task": 163,
+    "uses": 0
+  },
+  "clean_order_date": {
+    "sig": "clean_order_date(val: Union[str, float, int])",
+    "doc": "Convert Order Date to Timestamp using clean_date_str helper.",
+    "source": "import pandas as pd\nimport numpy as np\nfrom typing import Union\n\ndef clean_order_date(val: Union[str, float, int]) -> pd.Timestamp:\n    \"\"\"Convert Order Date to Timestamp using clean_date_str helper.\"\"\"\n    return clean_date_str(val)",
+    "origin_task": 164,
+    "uses": 0
+  },
+  "clean_postal_code": {
+    "sig": "clean_postal_code(val: Union[str, float, int])",
+    "doc": "Ensure Postal Code is a float, handling missing values.",
+    "source": "import pandas as pd\nimport numpy as np\nfrom typing import Union\n\ndef clean_postal_code(val: Union[str, float, int]) -> float:\n    \"\"\"Ensure Postal Code is a float, handling missing values.\"\"\"\n    if pd.isna(val):\n        return np.nan\n    try:\n        return float(val)\n    except (ValueError, TypeError):\n        return np.nan",
+    "origin_task": 164,
+    "uses": 0
+  }
+}
