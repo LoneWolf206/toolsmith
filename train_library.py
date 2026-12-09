@@ -8,18 +8,22 @@ from corrupt import load_clean, make_task
 from library import Library, extract_helpers
 from run_baseline import make_plan
 from score import build_expected, score
+from curator import Curator, build_pool
 from verify import build_val_set, evaluate_helper
 
 RESULTS = Path("results")
 
 
 def main(train_seeds=range(100, 140), lib_path="library_store", reset=True,
-         log_name="train_log.csv"):
+         log_name="train_log.csv", curated=False):
+    """curated=False: original verifier (beat doing nothing).
+       curated=True:  v2 curator (beat the library, zero damage, champion vs challenger)."""
     if reset and Path(lib_path).exists():
         shutil.rmtree(lib_path)
     lib = Library(lib_path)
     clean_df = load_clean()
     val_set = build_val_set(clean_df)
+    curator = Curator(lib, build_pool(clean_df)) if curated else None
     RESULTS.mkdir(exist_ok=True)
     rows = []
 
@@ -46,6 +50,10 @@ def main(train_seeds=range(100, 140), lib_path="library_store", reset=True,
                 helpers = []
             print(f"   found {len(helpers)} helpers: {[h['name'] for h in helpers]}")
             for h in helpers:
+                if curator:
+                    d = curator.consider(h, origin_task=seed)
+                    (added if d in ("added", "replaced") else rejected).append(f"{h['name']}:{d}")
+                    continue
                 if h["name"] in lib.tools:
                     skipped.append(h["name"])           # same name already in library
                     continue
@@ -70,7 +78,8 @@ def main(train_seeds=range(100, 140), lib_path="library_store", reset=True,
 
     print("\n===== FINAL LIBRARY =====")
     for t in lib.tools.values():
-        print(f"- {t['sig']}  (from task {t['origin_task']}): {t['doc']}")
+        state = "RETIRED " if t.get("retired") else ""
+        print(f"- {state}{t['sig']}  (from task {t['origin_task']}): {t['doc']}")
 
 
 if __name__ == "__main__":

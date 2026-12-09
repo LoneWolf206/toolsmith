@@ -24,18 +24,37 @@ class Library:
         if name in self.tools:
             return False
         self.tools[name] = {"sig": sig, "doc": doc, "source": source,
-                            "origin_task": origin_task, "uses": 0}
+                            "origin_task": origin_task, "uses": 0,
+                            "retired": False, "history": []}
         self.save()
         return True
 
+    def replace(self, name, sig, source, doc, origin_task):
+        """Swap in a better version under the same name; keep the old one in history."""
+        old = self.tools[name]
+        history = old.get("history", []) + [{"source": old["source"], "doc": old["doc"],
+                                             "origin_task": old["origin_task"]}]
+        self.tools[name] = {"sig": sig, "doc": doc, "source": source,
+                            "origin_task": origin_task, "uses": old.get("uses", 0),
+                            "retired": False, "history": history}
+        self.save()
+
+    def retire(self, name):
+        """Hide a tool from the prompt. Its code stays loaded so tools that call it still work."""
+        self.tools[name]["retired"] = True
+        self.save()
+
+    def active(self):
+        return {n: t for n, t in self.tools.items() if not t.get("retired", False)}
+
     def prompt_block(self):
-        if not self.tools:
+        if not self.active():
             return ""
         lines = ["These helper functions are ALREADY LOADED in the environment. Call them directly by name.",
                  "Do NOT include their definitions in your reply; any redefinition is ignored and",
                  "the loaded version is used instead. Only write NEW helpers in your reply.",
                  "Available helpers:"]
-        for t in self.tools.values():
+        for t in self.active().values():
             lines.append(f"- {t['sig']}: {t['doc']}")
         return "\n".join(lines)
 

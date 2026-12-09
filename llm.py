@@ -1,17 +1,31 @@
 import os
+import sys
 import time
+from pathlib import Path
 
 from dotenv import load_dotenv
 
-load_dotenv()
+# API keys: kept OUTSIDE the project folder, in C:\Users\<you>\.tooklit_secrets\.env,
+# so they never get committed and tools that can read the project folder can't see them.
+load_dotenv(Path.home() / ".tooklit_secrets" / ".env")
+load_dotenv()          # fallback: a .env in the project folder, if one still exists
 
 # ===== THE SWITCH =====
-PROVIDER = "ollama"          # "ollama" or "groq"
+# Default is ollama. Override for one run without editing this file, e.g. in PowerShell:
+#   $env:LLM_PROVIDER = "cerebras"; python run_baseline.py
+PROVIDER = os.environ.get("LLM_PROVIDER", "ollama")     # "ollama", "groq" or "cerebras"
 # ======================
 
 OLLAMA_MODEL = "qwen3.5:9b"
-GROQ_MODEL = "openai/gpt-oss-20b"
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b")
 GROQ_BIG_MODEL = "openai/gpt-oss-120b"
+CEREBRAS_MODEL = os.environ.get("CEREBRAS_MODEL", "gpt-oss-120b")
+
+# OpenAI-compatible hosted providers: base URL, API-key variable, default model
+HOSTED = {
+    "groq": ("https://api.groq.com/openai/v1", "GROQ_API_KEY", GROQ_MODEL),
+    "cerebras": ("https://api.cerebras.ai/v1", "CEREBRAS_API_KEY", CEREBRAS_MODEL),
+}
 
 
 def _chat_ollama(messages, model, temperature, max_tokens):
@@ -32,32 +46,54 @@ def _chat_ollama(messages, model, temperature, max_tokens):
     return resp.message.content
 
 
-def _chat_groq(messages, model, temperature, max_tokens):
-    from openai import OpenAI, RateLimitError
-    client = OpenAI(base_url="https://api.groq.com/openai/v1",
-                    api_key=os.environ.get("GROQ_API_KEY"))
-    for wait in [0, 30, 60]:
+def _client(provider):
+    from openai import OpenAI
+    base_url, key_var, _ = HOSTED[provider]
+    key = os.environ.get(key_var)
+    if not key:
+        raise RuntimeError(f"{key_var} is missing: add it to your .env file")
+    return OpenAI(base_url=base_url, api_key=key)
+
+
+def _chat_hosted(provider, messages, model, temperature, max_tokens):
+    from openai import BadRequestError, RateLimitError
+    client = _client(provider)
+    extra = {"reasoning_effort": "low"}            # gpt-oss: don't think for thousands of tokens
+    for wait in [0, 15, 30, 60, 60, 120]:          # free tiers have tight per-minute limits
         if wait:
-            print(f"Rate limited, waiting {wait}s...")
+            print(f"[{provider}] rate limited, waiting {wait}s...")
             time.sleep(wait)
         try:
             resp = client.chat.completions.create(
                 model=model, messages=messages, temperature=temperature,
-                max_tokens=max_tokens, reasoning_effort="low",
+                max_tokens=max_tokens, **extra,
             )
-            print(f"[groq] done: {resp.choices[0].finish_reason} "
+            print(f"[{provider}] done: {resp.choices[0].finish_reason} "
                   f"| tokens: {resp.usage.total_tokens}")
             return resp.choices[0].message.content
         except RateLimitError:
             continue
-    raise RuntimeError("Still rate limited after retries")
+        except BadRequestError as e:
+            if extra and "reasoning" in str(e).lower():
+                extra = {}                          # provider doesn't accept the setting
+                continue
+            raise
+    raise RuntimeError(f"[{provider}] still rate limited after retries")
 
 
 def chat(messages, model=None, temperature=0.0, max_tokens=4000):
     if PROVIDER == "ollama":
         return _chat_ollama(messages, model or OLLAMA_MODEL, temperature, max_tokens)
-    return _chat_groq(messages, model or GROQ_MODEL, temperature, max_tokens)
+    return _chat_hosted(PROVIDER, messages, model or HOSTED[PROVIDER][2], temperature, max_tokens)
 
 
 if __name__ == "__main__":
-    print(chat([{"role": "user", "content": "Say hi in 3 words."}]))
+    if len(sys.argv) > 1 and sys.argv[1] == "models":     # python llm.py models
+        if PROVIDER == "ollama":
+            print("Run: ollama list")
+        else:
+            for m in _client(PROVIDER).models.list().data:
+                print(m.id)
+    else:
+        print(f"Provider: {PROVIDER}")
+        print(chat([{"role": "user", "content": "Say hi in 3 words."}]))
