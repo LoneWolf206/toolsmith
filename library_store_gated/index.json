@@ -1,0 +1,23 @@
+{
+  "parse_date": {
+    "sig": "parse_date(value)",
+    "doc": "Convert a string value to a pandas Timestamp, handling various formats and errors.",
+    "source": "import pandas as pd\nimport numpy as np\nimport re\nfrom datetime import datetime\n\ndef parse_date(value):\n    \"\"\"Convert a string value to a pandas Timestamp, handling various formats and errors.\"\"\"\n    if isinstance(value, (pd.Timestamp, datetime)):\n        return value\n    \n    if pd.isna(value) or value == '' or value is None:\n        return np.nan\n    \n    # Remove surrounding quotes if present in the string representation\n    clean_val = str(value).strip().strip(\"'\\\"\")\n    \n    if not clean_val:\n        return np.nan\n\n    # Try standard pandas parsing first (handles ISO, US formats, etc.)\n    try:\n        return pd.to_datetime(clean_val, errors='coerce')\n    except Exception:\n        pass\n    \n    # Handle specific legacy string formats found in the data\n    # Format: \"03 Jul 2017\" or \"Jul 30, 15\"\n    if re.match(r'^[A-Za-z]+\\s+\\d{1,2},?\\s+\\d{4}$', clean_val):\n        try:\n            return pd.to_datetime(clean_val, format='%B %d, %Y')\n        except Exception:\n            pass\n            \n    # Format: \"07/03/2017\" (MM/DD/YYYY)\n    if re.match(r'^\\d{1,2}/\\d{1,2}/\\d{4}$', clean_val):\n        try:\n            return pd.to_datetime(clean_val, format='%m/%d/%Y')\n        except Exception:\n            pass\n            \n    # Format: Unix timestamp (integer string)\n    if re.match(r'^-?\\d+$', clean_val):\n        try:\n            return pd.to_datetime(int(clean_val), unit='s')\n        except Exception:\n            pass\n\n    # If all else fails, return NaN\n    return np.nan",
+    "origin_task": 100,
+    "uses": 0
+  },
+  "parse_name": {
+    "sig": "parse_name(value)",
+    "doc": "Convert a product name string to a clean string, handling missing values.",
+    "source": "import pandas as pd\nimport numpy as np\n\ndef parse_name(value):\n    \"\"\"Convert a product name string to a clean string, handling missing values.\"\"\"\n    if pd.isna(value):\n        return np.nan\n    s = str(value).strip()\n    # Remove surrounding single or double quotes if present in the raw data representation\n    if (s.startswith(\"'\") and s.endswith(\"'\")) or (s.startswith('\"') and s.endswith('\"')):\n        s = s[1:-1]\n    # Treat 'N/A' as missing\n    if s.upper() == 'N/A':\n        return np.nan\n    # Treat empty string as missing\n    if not s:\n        return np.nan\n    return s",
+    "origin_task": 114,
+    "uses": 0
+  },
+  "parse_sales": {
+    "sig": "parse_sales(value)",
+    "doc": "Convert a sales value to float, treating '?' and 'N/A' as NaN.",
+    "source": "import pandas as pd\nimport numpy as np\n\ndef parse_sales(value):\n    \"\"\"Convert a sales value to float, treating '?' and 'N/A' as NaN.\"\"\"\n    if pd.isna(value):\n        return np.nan\n    s = str(value).strip()\n    # Remove surrounding quotes if present in the raw data representation\n    if (s.startswith(\"'\") and s.endswith(\"'\")) or (s.startswith('\"') and s.endswith('\"')):\n        s = s[1:-1]\n    \n    if s.upper() == 'N/A' or s == '?':\n        return np.nan\n    \n    try:\n        return float(s)\n    except ValueError:\n        return np.nan",
+    "origin_task": 114,
+    "uses": 0
+  }
+}

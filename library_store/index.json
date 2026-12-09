@@ -1,0 +1,58 @@
+{
+  "parse_date": {
+    "sig": "parse_date(value)",
+    "doc": "Convert a string value to a pandas Timestamp, handling various formats and errors.",
+    "source": "import pandas as pd\nimport numpy as np\nimport re\nfrom datetime import datetime\n\ndef parse_date(value):\n    \"\"\"Convert a string value to a pandas Timestamp, handling various formats and errors.\"\"\"\n    if isinstance(value, (pd.Timestamp, datetime)):\n        return value\n    \n    if pd.isna(value) or value == '' or value is None:\n        return np.nan\n    \n    # Remove surrounding quotes if present in the string representation\n    clean_val = str(value).strip().strip(\"'\\\"\")\n    \n    if not clean_val:\n        return np.nan\n\n    # Try standard pandas parsing first (handles ISO, US formats, etc.)\n    try:\n        return pd.to_datetime(clean_val, errors='coerce')\n    except Exception:\n        pass\n    \n    # Handle specific legacy string formats found in the data\n    # Format: \"03 Jul 2017\" or \"Jul 30, 15\"\n    if re.match(r'^[A-Za-z]+\\s+\\d{1,2},?\\s+\\d{4}$', clean_val):\n        try:\n            return pd.to_datetime(clean_val, format='%B %d, %Y')\n        except Exception:\n            pass\n            \n    # Format: \"07/03/2017\" (MM/DD/YYYY)\n    if re.match(r'^\\d{1,2}/\\d{1,2}/\\d{4}$', clean_val):\n        try:\n            return pd.to_datetime(clean_val, format='%m/%d/%Y')\n        except Exception:\n            pass\n            \n    # Format: Unix timestamp (integer string)\n    if re.match(r'^-?\\d+$', clean_val):\n        try:\n            return pd.to_datetime(int(clean_val), unit='s')\n        except Exception:\n            pass\n\n    # If all else fails, return NaN\n    return np.nan",
+    "origin_task": 100,
+    "uses": 0
+  },
+  "clean_sales": {
+    "sig": "clean_sales(series)",
+    "doc": "Clean the Sales column by converting valid numbers to float and replacing invalid entries with NaN.",
+    "source": "import pandas as pd\nimport numpy as np\n\ndef clean_sales(series):\n    \"\"\"Clean the Sales column by converting valid numbers to float and replacing invalid entries with NaN.\"\"\"\n    # Replace known non-numeric strings with NaN\n    series = series.replace(['', 'N/A', '?'], np.nan)\n    # Attempt conversion to numeric, coercing errors to NaN\n    return pd.to_numeric(series, errors='coerce')",
+    "origin_task": 103,
+    "uses": 0
+  },
+  "clean_product_name": {
+    "sig": "clean_product_name(series)",
+    "doc": "Clean Product Name column by removing leading/trailing whitespace.",
+    "source": "import pandas as pd\nimport numpy as np\n\ndef clean_product_name(series):\n    \"\"\"Clean Product Name column by removing leading/trailing whitespace.\"\"\"\n    return series.str.strip()",
+    "origin_task": 121,
+    "uses": 0
+  },
+  "clean_state": {
+    "sig": "clean_state(series)",
+    "doc": "Clean State column by fixing common typos and standardizing casing.",
+    "source": "import pandas as pd\nimport numpy as np\n\ndef clean_state(series):\n    \"\"\"Clean State column by fixing common typos and standardizing casing.\"\"\"\n    mapping = {\n        \"New Meixco\": \"New Mexico\",\n        \"Ne Mexico\": \"New Mexico\",\n        \"Oklahoa\": \"Oklahoma\",\n        \"Oklaohma\": \"Oklahoma\",\n        \"New Jrsey\": \"New Jersey\",\n        \"Kentucy\": \"Kentucky\",\n        \"Illinosi\": \"Illinois\",\n        \"Missisippi\": \"Mississippi\",\n        \"Washingon\": \"Washington\"\n    }\n    return series.replace(mapping).str.strip().str.title()",
+    "origin_task": 122,
+    "uses": 0
+  },
+  "clean_date": {
+    "sig": "clean_date(series)",
+    "doc": "Convert object column to datetime using parse_date helper.",
+    "source": "import pandas as pd\nimport numpy as np\n\ndef clean_date(series):\n    \"\"\"Convert object column to datetime using parse_date helper.\"\"\"\n    return series.apply(parse_date)",
+    "origin_task": 124,
+    "uses": 0
+  },
+  "clean_numeric": {
+    "sig": "clean_numeric(series)",
+    "doc": "Convert float64 column, replacing non-numeric strings with NaN.",
+    "source": "import pandas as pd\nimport numpy as np\n\ndef clean_numeric(series):\n    \"\"\"Convert float64 column, replacing non-numeric strings with NaN.\"\"\"\n    def convert(val):\n        if isinstance(val, (int, float)):\n            return val\n        try:\n            return float(val)\n        except (ValueError, TypeError):\n            return np.nan\n    return series.apply(convert)",
+    "origin_task": 124,
+    "uses": 0
+  },
+  "clean_clean": {
+    "sig": "clean_clean(series)",
+    "doc": "Apply specific cleaning logic to a column based on its name.",
+    "source": "import pandas as pd\nimport numpy as np\n\ndef clean_clean(series):\n    \"\"\"Apply specific cleaning logic to a column based on its name.\"\"\"\n    if series.name == 'Order ID':\n        return clean_order_id(series)\n    elif series.name == 'Order Date':\n        return clean_date(series)\n    elif series.name == 'Sales':\n        return clean_sales(series)\n    elif series.name == 'Product Name':\n        return clean_product_name(series)\n    elif series.name == 'State':\n        return clean_state(series)\n    else:\n        return series",
+    "origin_task": 124,
+    "uses": 0
+  },
+  "clean_ship_date": {
+    "sig": "clean_ship_date(series)",
+    "doc": "Convert Ship Date column to datetime, handling mixed formats and errors.",
+    "source": "import pandas as pd\nimport numpy as np\n\ndef clean_ship_date(series):\n    \"\"\"Convert Ship Date column to datetime, handling mixed formats and errors.\"\"\"\n    def parse(val):\n        if isinstance(val, (pd.Timestamp, np.datetime64)):\n            return val\n        if pd.isna(val) or val == '':\n            return pd.NaT\n        # Try parsing as string\n        try:\n            return parse_date(val)\n        except Exception:\n            return pd.NaT\n    return series.apply(parse)",
+    "origin_task": 137,
+    "uses": 0
+  }
+}

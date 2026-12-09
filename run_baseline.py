@@ -1,3 +1,4 @@
+import ast
 import time
 from pathlib import Path
 
@@ -6,6 +7,7 @@ import pandas as pd
 
 from agent import run_agent
 from corrupt import load_clean, make_task
+from library import Library
 from score import build_expected, score
 
 RESULTS = Path("results")
@@ -31,10 +33,27 @@ def make_plan(seed):
     return plan
 
 
-def main(n_tasks=3, out_name="sanity.csv"):
+def tool_usage(code, tool_names):
+    """Which library tools the code actually references, and which it tried to redefine."""
+    try:
+        tree = ast.parse(code or "")
+    except SyntaxError:
+        return [], []
+    defined = {n.name for n in tree.body if isinstance(n, ast.FunctionDef)}
+    referenced = {n.id for n in ast.walk(tree)
+                  if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
+    used = sorted(t for t in tool_names if t in referenced)
+    redefined = sorted(t for t in tool_names if t in defined)
+    return used, redefined
+
+
+def main(n_tasks=20, out_name="baseline.csv", library_path=None):
     RESULTS.mkdir(exist_ok=True)
     out_path = RESULTS / out_name
     clean_df = load_clean()
+    lib = Library(library_path) if library_path else None
+    if lib:
+        print(f"Using FROZEN library with {len(lib.tools)} tools: {list(lib.tools)}")
     rows = []
 
     for seed in range(n_tasks):
@@ -44,13 +63,16 @@ def main(n_tasks=3, out_name="sanity.csv"):
 
         t0 = time.time()
         try:
-            out, attempts, err = run_agent(messy, run_name=f"task{seed}")
+            out, attempts, err, code = run_agent(messy, run_name=f"{Path(out_name).stem}_task{seed}",
+                                                 library=lib, return_code=True)
         except Exception as e:
-            out, attempts, err = None, 0, f"agent crashed: {e}"
+            out, attempts, err, code = None, 0, f"agent crashed: {e}", ""
         elapsed = time.time() - t0
 
+        used, redefined = tool_usage(code, lib.tools if lib else {})
         row = {"task": seed, "plan": str(plan), "success": err is None,
-               "attempts": attempts, "seconds": round(elapsed, 1)}
+               "attempts": attempts, "seconds": round(elapsed, 1),
+               "tools_used": ",".join(used), "tools_redefined": ",".join(redefined)}
         if err:
             row["repair_rate"], row["damage_rate"] = 0.0, None
             by_type = {m["type"]: 0.0 for m in manifests}
@@ -59,12 +81,12 @@ def main(n_tasks=3, out_name="sanity.csv"):
             row["repair_rate"], row["damage_rate"] = s["repair_rate"], s["damage_rate"]
             by_type = s["repair_by_type"]
         for t in CTYPES:
-            row[f"repair_{t}"] = by_type.get(t)          # empty if task didn't use it
+            row[f"repair_{t}"] = by_type.get(t)
 
         rows.append(row)
         pd.DataFrame(rows).to_csv(out_path, index=False)
         print(f"-> repair={row['repair_rate']:.3f} damage={row['damage_rate']} "
-              f"by_type={by_type} ({elapsed:.0f}s)")
+              f"by_type={by_type} used={used} redefined={redefined} ({elapsed:.0f}s)")
 
     df = pd.DataFrame(rows)
     print("\n===== SUMMARY =====")
@@ -74,7 +96,10 @@ def main(n_tasks=3, out_name="sanity.csv"):
     for t in CTYPES:
         print(f"  repair_{t}: {df[f'repair_{t}'].mean():.3f}")
     print(f"avg attempts: {df.attempts.mean():.2f} | avg time: {df.seconds.mean():.0f}s")
+    if lib:
+        print(f"tasks using ≥1 library tool: {(df.tools_used.fillna('') != '').mean():.0%}")
+        print(f"tasks redefining ≥1 tool:    {(df.tools_redefined.fillna('') != '').mean():.0%}")
 
 
 if __name__ == "__main__":
-    main(n_tasks=20, out_name="baseline_v2.csv")
+    main(out_name="with_library_v2.csv", library_path="library_store")

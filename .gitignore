@@ -3,6 +3,4 @@ data/
 __pycache__/
 .ipynb_checkpoints/
 logs/
-library_test/
-library_store/
 .env

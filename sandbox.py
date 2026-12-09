@@ -9,8 +9,9 @@ RUNNER = '''
 import pickle
 df = pickle.load(open("in.pkl", "rb"))
 ns = {}
-exec(open("library_code.py", encoding="utf-8").read(), ns)   # library tools first
-exec(open("solution.py", encoding="utf-8").read(), ns)       # then the model's code
+exec(open("solution.py", encoding="utf-8").read(), ns)       # the model's code first
+exec(open("library_code.py", encoding="utf-8").read(), ns)   # then library tools: verified
+                                                             # versions overwrite any rewrites
 out = ns["clean"](df.copy())
 pickle.dump(out, open("out.pkl", "wb"))
 '''
