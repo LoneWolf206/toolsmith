@@ -13,7 +13,8 @@ from verify import build_val_set, evaluate_helper
 RESULTS = Path("results")
 
 
-def main(train_seeds=range(100, 140), lib_path="library_store", reset=True):
+def main(train_seeds=range(100, 140), lib_path="library_store", reset=True,
+         log_name="train_log.csv"):
     if reset and Path(lib_path).exists():
         shutil.rmtree(lib_path)
     lib = Library(lib_path)
@@ -27,7 +28,7 @@ def main(train_seeds=range(100, 140), lib_path="library_store", reset=True):
         messy, manifests = make_task(clean_df, plan, seed=seed)
         print(f"\n=== Train task {seed}: {plan} | library size: {len(lib.tools)}")
         try:
-            out, attempts, err, code = run_agent(messy, run_name=f"train{seed}",
+            out, attempts, err, code = run_agent(messy, run_name=f"{Path(lib_path).name}_train{seed}",
                                                  library=lib, return_code=True)
         except Exception as e:
             out, attempts, err, code = None, 0, f"agent crashed: {e}", ""
@@ -64,7 +65,7 @@ def main(train_seeds=range(100, 140), lib_path="library_store", reset=True):
         row["rejected"] = ",".join(rejected)
         row["skipped_existing"] = ",".join(skipped)
         rows.append(row)
-        pd.DataFrame(rows).to_csv(RESULTS / "train_log.csv", index=False)
+        pd.DataFrame(rows).to_csv(RESULTS / log_name, index=False)
         print(f"-> repair={row['repair_rate']:.3f} damage={row['damage_rate']}")
 
     print("\n===== FINAL LIBRARY =====")

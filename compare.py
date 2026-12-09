@@ -1,5 +1,6 @@
 """Paired comparison: baseline vs library on the SAME test tasks."""
 import math
+import sys
 
 import pandas as pd
 
@@ -8,8 +9,12 @@ def load(*names):
     return pd.concat([pd.read_csv(f"results/{n}") for n in names], ignore_index=True)
 
 
-base = load("baseline_v2.csv", "baseline_v2_more.csv")
-lib = load("with_library_v2.csv", "with_library_v2_more.csv")
+# usage: python compare.py [base1.csv,base2.csv] [lib1.csv,lib2.csv]
+base_files = sys.argv[1].split(",") if len(sys.argv) > 1 else ["baseline_v2.csv", "baseline_v2_more.csv"]
+lib_files = sys.argv[2].split(",") if len(sys.argv) > 2 else ["with_library_v2.csv", "with_library_v2_more.csv"]
+print(f"baseline: {base_files}\nlibrary:  {lib_files}")
+base = load(*base_files)
+lib = load(*lib_files)
 m = base.merge(lib, on="task", suffixes=("_base", "_lib"))
 n = len(m)
 
