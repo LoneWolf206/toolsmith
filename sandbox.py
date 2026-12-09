@@ -9,16 +9,18 @@ RUNNER = '''
 import pickle
 df = pickle.load(open("in.pkl", "rb"))
 ns = {}
-exec(open("solution.py", encoding="utf-8").read(), ns)
+exec(open("library_code.py", encoding="utf-8").read(), ns)   # library tools first
+exec(open("solution.py", encoding="utf-8").read(), ns)       # then the model's code
 out = ns["clean"](df.copy())
 pickle.dump(out, open("out.pkl", "wb"))
 '''
 
 
-def run_code(code, df, timeout=60):
+def run_code(code, df, library_source="", timeout=60):
     """Run model-written code in a separate process. Returns (result_df, error)."""
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
+        (d / "library_code.py").write_text(library_source, encoding="utf-8")
         (d / "solution.py").write_text(code, encoding="utf-8")
         (d / "runner.py").write_text(RUNNER, encoding="utf-8")
         df.to_pickle(d / "in.pkl")

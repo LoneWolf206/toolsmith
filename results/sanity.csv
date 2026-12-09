@@ -1,0 +1,4 @@
+task,plan,success,attempts,seconds,repair_rate,damage_rate,repair_dates,repair_category_typos,repair_missing_sentinel
+0,"[('category_typos', 'Sub-Category', 0.2), ('missing_sentinel', 'Sales', 0.05)]",False,3,89.2,0.0,,,0.0,0.0
+1,"[('missing_sentinel', 'Sales', 0.05), ('category_typos', 'Sub-Category', 0.5), ('dates', 'Order Date', 0.05)]",True,1,33.1,0.14185967302452315,0.0,0.9427402862985685,0.0,0.7607361963190185
+2,"[('dates', 'Ship Date', 0.2), ('missing_sentinel', 'Sales', 0.2), ('category_typos', 'Sub-Category', 0.2)]",True,1,24.4,0.44455799693408277,0.0,0.5850792028615227,0.0,0.7485947879407256

@@ -10,7 +10,6 @@ LOG_DIR = Path("logs")
 
 def describe_df(df, n_sample=8, n_values=12):
     lines = [f"Shape: {df.shape[0]} rows x {df.shape[1]} columns", ""]
-
     for col in df.columns:
         s = df[col]
         lines.append(f"Column '{col}' | dtype={s.dtype} | "
@@ -22,7 +21,6 @@ def describe_df(df, n_sample=8, n_values=12):
             else:
                 lines.append(f"  most common: {[repr(v) for v in vc.head(n_values // 2).index]}")
                 lines.append(f"  least common: {[repr(v) for v in vc.tail(n_values // 2).index]}")
-
     lines.append("")
     lines.append("Random sample rows:")
     lines.append(df.sample(n_sample, random_state=0).to_string())
@@ -37,10 +35,13 @@ Rules:
 - Do not modify values that are already correct.
 - Date columns must become pandas datetime64.
 - Values that are really missing must become NaN.
-- Use only pandas and numpy.
-- Keep the function concise (under 80 lines).
+- Use only pandas, numpy and the Python standard library.
+- Keep the code concise (under 80 lines).
+- Put reusable logic in separate TOP-LEVEL helper functions (not nested inside clean), each with a
+  one-line docstring. Write helpers to be general (take a Series or value, not hardcoded column names),
+  so they could be reused on other datasets.
 - Values in the summary are shown using Python repr(); quotes and Timestamp(...) are display only, not part of the data.
-- Reply with exactly one ```python code block containing the function and its imports. No explanation."""
+- Reply with exactly one ```python code block containing the imports, helpers and clean(). No explanation."""
 
 
 def extract_code(reply):
@@ -54,16 +55,22 @@ def save_log(run_name, attempt, reply, err):
     path.write_text(f"=== REPLY ===\n{reply}\n\n=== ERROR ===\n{err}\n", encoding="utf-8")
 
 
-def run_agent(messy, run_name="run", max_attempts=3):
-    """Ask for code, run it, feed errors back. Returns (out_df, attempts_used, error)."""
+def run_agent(messy, run_name="run", max_attempts=3, library=None, return_code=False):
+    """Ask for code, run it, feed errors back.
+    Returns (out_df, attempts_used, error), plus the final code if return_code=True."""
     from sandbox import run_code
 
-    pandas_info = f"Environment: pandas {pd.__version__}\n\n"
+    lib_text = library.prompt_block() if library else ""
+    lib_source = library.all_source() if library else ""
+
+    intro = f"Environment: pandas {pd.__version__}\n\n"
+    if lib_text:
+        intro += lib_text + "\n\n"
     messages = [
         {"role": "system", "content": SYSTEM},
-        {"role": "user", "content": pandas_info + describe_df(messy)},
+        {"role": "user", "content": intro + describe_df(messy)},
     ]
-    err = None
+    err, code = None, ""
     for attempt in range(1, max_attempts + 1):
         reply = chat(messages)
         code = extract_code(reply)
@@ -72,39 +79,19 @@ def run_agent(messy, run_name="run", max_attempts=3):
             err = "No complete ```python code block found (reply may have been cut off)."
             feedback = ("Your reply did not contain a complete ```python code block. "
                         "It was probably too long and got cut off. "
-                        "Write a SHORTER clean(df) function and reply with only the code block.")
+                        "Write SHORTER code and reply with only the code block.")
         else:
-            out, err = run_code(code, messy)
+            out, err = run_code(code, messy, lib_source)
             if not err:
                 save_log(run_name, attempt, reply, "none")
-                return out, attempt, None
+                return (out, attempt, None, code) if return_code else (out, attempt, None)
             feedback = (f"Your code failed with this error:\n{err[-1500:]}\n"
                         "Fix it and reply with the full corrected code.")
 
         save_log(run_name, attempt, reply, err)
         print(f"Attempt {attempt} failed: {err[-300:]}\n")
-
-        # keep history small: send back only the code (or a stub), never a huge broken reply
         short_reply = f"```python\n{code}```" if code else "(reply was cut off)"
         messages.append({"role": "assistant", "content": short_reply})
         messages.append({"role": "user", "content": feedback})
 
-    return None, max_attempts, err
-
-
-if __name__ == "__main__":
-    from corrupt import load_clean, make_task
-    from score import build_expected, score
-
-    clean_df = load_clean()
-    plan = [("dates", "Order Date", 0.2),
-            ("category_typos", "City", 0.2),
-            ("missing_sentinel", "Sales", 0.1)]
-    messy, manifests = make_task(clean_df, plan, seed=42)
-
-    out, attempts, err = run_agent(messy, run_name="seed42")
-    if err:
-        print("All attempts failed.")
-    else:
-        expected = build_expected(clean_df, manifests)
-        print(f"Succeeded on attempt {attempts}:", score(expected, out, manifests))
+    return (None, max_attempts, err, code) if return_code else (None, max_attempts, err)

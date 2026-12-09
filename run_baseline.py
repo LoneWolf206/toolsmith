@@ -31,7 +31,7 @@ def make_plan(seed):
     return plan
 
 
-def main(n_tasks=20, out_name="baseline.csv"):
+def main(n_tasks=3, out_name="sanity.csv"):
     RESULTS.mkdir(exist_ok=True)
     out_path = RESULTS / out_name
     clean_df = load_clean()
@@ -77,4 +77,4 @@ def main(n_tasks=20, out_name="baseline.csv"):
 
 
 if __name__ == "__main__":
-    main()
+    main(n_tasks=20, out_name="baseline_v2.csv")
