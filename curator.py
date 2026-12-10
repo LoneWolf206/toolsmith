@@ -100,7 +100,10 @@ def utilities(outputs, pool):
             continue
         fixed = damaged = 0
         for r, (e, f) in enumerate(zip(t["expected"], out)):
-            ok = same(e, f)
+            try:
+                ok = bool(same(e, f))
+            except Exception:          # tool returned something odd (e.g. a Series per cell)
+                ok = False
             if r in t["rows"]:
                 fixed += ok
             elif not ok:

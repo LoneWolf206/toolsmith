@@ -1,0 +1,103 @@
+[00:56:00] ============================================================
+TONIGHT'S RUN STARTED
+[00:56:00] START train E (pressure + feedback)
+[02:15:37] FAILED train E (pressure + feedback):
+Traceback (most recent call last):
+  File "C:\Tooklit\run_tonight.py", line 33, in step
+    fn()
+  File "C:\Tooklit\run_tonight.py", line 41, in train_e
+    train(train_seeds=range(100, 140), lib_path="library_store_e", log_name="train_log_e.csv",
+  File "C:\Tooklit\train_library.py", line 101, in main
+    d = curator.consider(h, origin_task=seed)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Tooklit\curator.py", line 157, in consider
+    u = utilities(run_tool(name, cand["source"], self.lib.all_source(), self.pool), self.pool)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Tooklit\curator.py", line 103, in utilities
+    ok = same(e, f)
+         ^^^^^^^^^^
+  File "C:\Tooklit\score.py", line 16, in same
+    if pd.isna(e) or pd.isna(f):
+  File "C:\Tooklit\.venv\Lib\site-packages\pandas\core\generic.py", line 1445, in __bool__
+    raise ValueError(
+ValueError: The truth value of a Series is ambiguous. Use a.empty, a.item(), a.any() or a.all().
+
+[02:15:37] START test E
+[02:26:22] DONE  test E (11 min)
+[02:26:22] START merge F = A + B + E
+[02:35:34] DONE  merge F = A + B + E (9 min)
+[02:35:34] START test F
+[02:57:11] DONE  test F (22 min)
+[02:57:11] START thinking baseline (20 tasks)
+[04:53:41] DONE  thinking baseline (20 tasks) (117 min)
+[04:53:41] START summary
+[04:53:42] ===== with_library_c.csv vs baseline =====
+baseline: ['baseline_v2.csv', 'baseline_v2_more.csv']
+library:  ['with_library_c.csv']
+Paired test tasks: 60
+
+metric                      baseline   library     diff
+repair_rate                    0.486     0.613   +0.127   (n=60)
+repair_dates                   0.740     0.846   +0.106   (n=54)
+repair_category_typos          0.051     0.262   +0.212   (n=49)
+repair_missing_sentinel        0.733     0.724   -0.009   (n=52)
+damage_rate                   0.0060    0.0001
+success                         100%       97%
+
+Repair difference (library - baseline): +0.127  95% CI [+0.068, +0.187]
+Per task: 42 wins, 10 losses, 8 ties (|diff| <= 0.02)
+VERDICT: library helps (the 95% CI is entirely above 0)
+
+[04:53:44] ===== with_library_e.csv vs baseline =====
+baseline: ['baseline_v2.csv', 'baseline_v2_more.csv']
+library:  ['with_library_e.csv']
+Paired test tasks: 60
+
+metric                      baseline   library     diff
+repair_rate                    0.486     0.657   +0.172   (n=60)
+repair_dates                   0.740     0.659   -0.081   (n=54)
+repair_category_typos          0.051     0.352   +0.301   (n=49)
+repair_missing_sentinel        0.733     0.995   +0.262   (n=52)
+damage_rate                   0.0060    0.0016
+success                         100%      100%
+
+Repair difference (library - baseline): +0.172  95% CI [+0.114, +0.229]
+Per task: 48 wins, 10 losses, 2 ties (|diff| <= 0.02)
+VERDICT: library helps (the 95% CI is entirely above 0)
+
+[04:53:45] ===== with_library_f.csv vs baseline =====
+baseline: ['baseline_v2.csv', 'baseline_v2_more.csv']
+library:  ['with_library_f.csv']
+Paired test tasks: 60
+
+metric                      baseline   library     diff
+repair_rate                    0.486     0.715   +0.230   (n=60)
+repair_dates                   0.740     0.940   +0.200   (n=54)
+repair_category_typos          0.051     0.233   +0.182   (n=49)
+repair_missing_sentinel        0.733     1.000   +0.267   (n=52)
+damage_rate                   0.0060    0.0001
+success                         100%      100%
+
+Repair difference (library - baseline): +0.230  95% CI [+0.181, +0.278]
+Per task: 51 wins, 3 losses, 6 ties (|diff| <= 0.02)
+VERDICT: library helps (the 95% CI is entirely above 0)
+
+[04:53:46] ===== think_nolib.csv vs baseline =====
+baseline: ['baseline_v2.csv', 'baseline_v2_more.csv']
+library:  ['think_nolib.csv']
+Paired test tasks: 20
+
+metric                      baseline   library     diff
+repair_rate                    0.469     0.475   +0.007   (n=20)
+repair_dates                   0.742     0.724   -0.018   (n=18)
+repair_category_typos          0.038     0.064   +0.026   (n=16)
+repair_missing_sentinel        0.777     0.748   -0.030   (n=18)
+damage_rate                   0.0057    0.0001
+success                         100%      100%
+
+Repair difference (library - baseline): +0.007  95% CI [-0.062, +0.076]
+Per task: 6 wins, 8 losses, 6 ties (|diff| <= 0.02)
+VERDICT: inconclusive (the 95% CI includes 0)
+
+[04:53:46] DONE  summary (0 min)
+[04:53:46] ALL DONE
