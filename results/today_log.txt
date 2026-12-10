@@ -1,0 +1,84 @@
+[11:06:21] ============================================================
+TODAY'S RUN STARTED
+[11:06:21] START train G (E + stdlib docs)
+[11:13:38] ============================================================
+TODAY'S RUN STARTED
+[11:13:38] START train G (E + stdlib docs)
+[15:05:33] DONE  train G (E + stdlib docs) (232 min)
+[15:05:33] START test G
+[15:40:10] DONE  test G (35 min)
+[15:40:10] START merge H = F + G
+[15:45:23] DONE  merge H = F + G (5 min)
+[15:45:23] START test H
+[16:07:05] DONE  test H (22 min)
+[16:07:05] START summary
+[16:07:06] ===== with_library_g.csv vs baseline_v2.csv,baseline_v2_more.csv =====
+baseline: ['baseline_v2.csv', 'baseline_v2_more.csv']
+library:  ['with_library_g.csv']
+Paired test tasks: 60
+
+metric                      baseline   library     diff
+repair_rate                    0.486     0.782   +0.296   (n=60)
+repair_dates                   0.740     0.771   +0.031   (n=54)
+repair_category_typos          0.051     0.592   +0.542   (n=49)
+repair_missing_sentinel        0.733     1.000   +0.267   (n=52)
+damage_rate                   0.0060    0.0027
+success                         100%      100%
+
+Repair difference (library - baseline): +0.296  95% CI [+0.249, +0.344]
+Per task: 56 wins, 2 losses, 2 ties (|diff| <= 0.02)
+VERDICT: library helps (the 95% CI is entirely above 0)
+
+[16:07:08] ===== with_library_g.csv vs with_library_e.csv =====
+baseline: ['with_library_e.csv']
+library:  ['with_library_g.csv']
+Paired test tasks: 60
+
+metric                      baseline   library     diff
+repair_rate                    0.657     0.782   +0.125   (n=60)
+repair_dates                   0.659     0.771   +0.112   (n=54)
+repair_category_typos          0.352     0.592   +0.240   (n=49)
+repair_missing_sentinel        0.995     1.000   +0.005   (n=52)
+damage_rate                   0.0016    0.0027
+success                         100%      100%
+
+Repair difference (library - baseline): +0.125  95% CI [+0.081, +0.169]
+Per task: 30 wins, 0 losses, 30 ties (|diff| <= 0.02)
+VERDICT: library helps (the 95% CI is entirely above 0)
+
+[16:07:09] ===== with_library_h.csv vs baseline_v2.csv,baseline_v2_more.csv =====
+baseline: ['baseline_v2.csv', 'baseline_v2_more.csv']
+library:  ['with_library_h.csv']
+Paired test tasks: 60
+
+metric                      baseline   library     diff
+repair_rate                    0.486     0.776   +0.291   (n=60)
+repair_dates                   0.740     0.940   +0.200   (n=54)
+repair_category_typos          0.051     0.429   +0.378   (n=49)
+repair_missing_sentinel        0.733     1.000   +0.267   (n=52)
+damage_rate                   0.0060    0.0007
+success                         100%      100%
+
+Repair difference (library - baseline): +0.291  95% CI [+0.239, +0.343]
+Per task: 55 wins, 0 losses, 5 ties (|diff| <= 0.02)
+VERDICT: library helps (the 95% CI is entirely above 0)
+
+[16:07:10] ===== with_library_h.csv vs with_library_f.csv =====
+baseline: ['with_library_f.csv']
+library:  ['with_library_h.csv']
+Paired test tasks: 60
+
+metric                      baseline   library     diff
+repair_rate                    0.715     0.776   +0.061   (n=60)
+repair_dates                   0.940     0.940   +0.000   (n=54)
+repair_category_typos          0.233     0.429   +0.196   (n=49)
+repair_missing_sentinel        1.000     1.000   +0.000   (n=52)
+damage_rate                   0.0001    0.0007
+success                         100%      100%
+
+Repair difference (library - baseline): +0.061  95% CI [+0.021, +0.102]
+Per task: 29 wins, 9 losses, 22 ties (|diff| <= 0.02)
+VERDICT: library helps (the 95% CI is entirely above 0)
+
+[16:07:10] DONE  summary (0 min)
+[16:07:10] ALL DONE

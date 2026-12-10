@@ -55,6 +55,19 @@ def save_log(run_name, attempt, reply, err):
     path.write_text(f"=== REPLY ===\n{reply}\n\n=== ERROR ===\n{err}\n", encoding="utf-8")
 
 
+def explain_error(err):
+    """Turn cryptic failures into messages a small model can act on."""
+    if err.strip() == "timeout":
+        return ("Your code was too slow and was stopped after 60 seconds. The data has about "
+                "10,000 rows, so avoid calling expensive functions once per row. Compute each "
+                "result once per UNIQUE value (e.g. build a dict from series.unique()) and then "
+                "apply it with series.map(that_dict).")
+    if "KeyError: 'clean'" in err:
+        return ("Your code did not define a top-level function named exactly clean(df). "
+                "Your main function must be called clean and take the DataFrame as its argument.")
+    return err[-1500:]
+
+
 def run_agent(messy, run_name="run", max_attempts=3, library=None, return_code=False,
               extra_system="", refine_fn=None, refine_rounds=0, return_all_codes=False):
     """Ask for code, run it, feed errors back.
@@ -106,7 +119,7 @@ def run_agent(messy, run_name="run", max_attempts=3, library=None, return_code=F
                     out, code, all_codes = _refine(messages, code, out, messy, lib_source,
                                                    refine_fn, refine_rounds, run_name)
                 return result(out, attempt, None, code, all_codes)
-            feedback = (f"Your code failed with this error:\n{err[-1500:]}\n"
+            feedback = (f"Your code failed with this error:\n{explain_error(err)}\n"
                         "Fix it and reply with the full corrected code.")
 
         save_log(run_name, attempt, reply, err)
@@ -138,7 +151,7 @@ def _refine(messages, code, out, messy, lib_source, refine_fn, rounds, run_name)
         messages.append({"role": "assistant", "content": f"```python\n{new_code}```"})
         if err:
             print(f"   refine {r}: code failed")
-            messages.append({"role": "user", "content": f"That version failed with:\n{err[-800:]}"})
+            messages.append({"role": "user", "content": f"That version failed with:\n{explain_error(err)[-800:]}"})
             continue
         all_codes.append(new_code)
         current_out = new_out

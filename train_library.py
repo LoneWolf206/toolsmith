@@ -24,6 +24,20 @@ TRAINING MODE (extra rules for this task):
 - If an already-loaded helper does a step well, call it; write new helpers for what it misses."""
 
 
+# Training-only environment documentation: says what EXISTS, not what to use it for.
+STDLIB_DOCS = """
+
+Python standard library modules available in this environment (no install needed):
+- re: regular expressions (pattern matching, search and replace)
+- difflib: compare strings and sequences; get_close_matches(word, possibilities) returns the
+  most similar strings from a list
+- collections: Counter (count how often each value occurs), defaultdict
+- datetime: parse, format and do arithmetic on dates and times
+- statistics: median, mode, stdev and other summary statistics
+- unicodedata: Unicode character information and normalisation
+- math: numeric helpers"""
+
+
 def make_feedback(clean_df, manifests):
     """Training-only score feedback built from the answer key. Returns fn(out) -> (score, text)."""
     expected = build_expected(clean_df, manifests)
@@ -53,7 +67,8 @@ def make_feedback(clean_df, manifests):
 
 
 def main(train_seeds=range(100, 140), lib_path="library_store", reset=True,
-         log_name="train_log.csv", curated=False, pressure=False, refine_rounds=0):
+         log_name="train_log.csv", curated=False, pressure=False, refine_rounds=0,
+         stdlib_docs=False):
     """curated=False: original verifier (beat doing nothing).
        curated=True:  v2 curator (beat the library, zero damage, champion vs challenger)."""
     if reset and Path(lib_path).exists():
@@ -73,7 +88,8 @@ def main(train_seeds=range(100, 140), lib_path="library_store", reset=True,
             out, attempts, err, code, all_codes = run_agent(
                 messy, run_name=f"{Path(lib_path).name}_train{seed}", library=lib,
                 return_code=True, return_all_codes=True,
-                extra_system=TRAINING_ADDENDUM if pressure else "",
+                extra_system=(TRAINING_ADDENDUM if pressure else "")
+                             + (STDLIB_DOCS if stdlib_docs else ""),
                 refine_fn=make_feedback(clean_df, manifests) if refine_rounds else None,
                 refine_rounds=refine_rounds)
         except Exception as e:

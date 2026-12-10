@@ -1,0 +1,65 @@
+{
+  "parse_date": {
+    "sig": "parse_date(value: Union[str, float, int])",
+    "doc": "Convert a string or numeric date representation to a pandas Timestamp. [Verified on columns like: Order Date, Ship Date.]",
+    "source": "import pandas as pd\nimport numpy as np\nfrom typing import Union, List\n\ndef parse_date(value: Union[str, float, int]) -> Union[pd.Timestamp, None]:\n    \"\"\"Convert a string or numeric date representation to a pandas Timestamp.\"\"\"\n    if pd.isna(value):\n        return None\n    \n    # Handle integer timestamps (Unix epoch seconds)\n    if isinstance(value, (int, float)) and value > 1e9:\n        try:\n            return pd.to_datetime(int(value), unit='s')\n        except (ValueError, OverflowError):\n            pass\n\n    s = str(value).strip()\n    if not s:\n        return None\n    \n    # Try standard pandas parsing which handles many formats including 'YYYY-MM-DD'\n    try:\n        return pd.to_datetime(s)\n    except Exception:\n        return None",
+    "origin_task": "library_store_f:library_store_b:140",
+    "uses": 0,
+    "retired": false,
+    "history": []
+  },
+  "clean_sales": {
+    "sig": "clean_sales(series)",
+    "doc": "Clean the Sales column by converting valid numbers to float and replacing invalid entries with NaN. [Verified on columns like: Sales.]",
+    "source": "import pandas as pd\nimport numpy as np\n\ndef clean_sales(series):\n    \"\"\"Clean the Sales column by converting valid numbers to float and replacing invalid entries with NaN.\"\"\"\n    # Replace known non-numeric strings with NaN\n    series = series.replace(['', 'N/A', '?'], np.nan)\n    # Attempt conversion to numeric, coercing errors to NaN\n    return pd.to_numeric(series, errors='coerce')",
+    "origin_task": "library_store_f:library_store:103",
+    "uses": 0,
+    "retired": true,
+    "history": []
+  },
+  "clean_product_name": {
+    "sig": "clean_product_name(series)",
+    "doc": "Clean Product Name column by removing leading/trailing whitespace. [Verified on columns like: City, State, Sub-Category.]",
+    "source": "import pandas as pd\nimport numpy as np\n\ndef clean_product_name(series):\n    \"\"\"Clean Product Name column by removing leading/trailing whitespace.\"\"\"\n    return series.str.strip()",
+    "origin_task": "library_store_f:library_store:121",
+    "uses": 0,
+    "retired": false,
+    "history": []
+  },
+  "clean_state": {
+    "sig": "clean_state(series)",
+    "doc": "Clean State column by fixing common typos and standardizing casing. [Verified on columns like: City, Sub-Category.] [Damages State: do NOT use there.]",
+    "source": "import pandas as pd\nimport numpy as np\n\ndef clean_state(series):\n    \"\"\"Clean State column by fixing common typos and standardizing casing.\"\"\"\n    mapping = {\n        \"New Meixco\": \"New Mexico\",\n        \"Ne Mexico\": \"New Mexico\",\n        \"Oklahoa\": \"Oklahoma\",\n        \"Oklaohma\": \"Oklahoma\",\n        \"New Jrsey\": \"New Jersey\",\n        \"Kentucy\": \"Kentucky\",\n        \"Illinosi\": \"Illinois\",\n        \"Missisippi\": \"Mississippi\",\n        \"Washingon\": \"Washington\"\n    }\n    return series.replace(mapping).str.strip().str.title()",
+    "origin_task": "library_store_f:library_store:122",
+    "uses": 0,
+    "retired": true,
+    "history": []
+  },
+  "clean_sales_value": {
+    "sig": "clean_sales_value(value)",
+    "doc": "Convert Sales column to float, handling 'N/A', '?', empty strings as NaN. [Verified on columns like: Sales.]",
+    "source": "import pandas as pd\nimport numpy as np\nfrom difflib import get_close_matches\n\ndef clean_sales_value(value):\n    \"\"\"Convert Sales column to float, handling 'N/A', '?', empty strings as NaN.\"\"\"\n    if value is None or (isinstance(value, str) and value.strip() in ['', 'N/A', '?']):\n        return np.nan\n    try:\n        # Handle -999 as NaN if it's a common placeholder for missing data\n        if isinstance(value, (int, float)) and value == -999:\n            return np.nan\n        return float(value)\n    except (ValueError, TypeError):\n        return np.nan",
+    "origin_task": "library_store_g:105",
+    "uses": 0,
+    "retired": false,
+    "history": []
+  },
+  "clean_text_fuzzy": {
+    "sig": "clean_text_fuzzy(series, threshold=0.8)",
+    "doc": "Clean text by stripping whitespace and fixing typos using fuzzy matching against the most frequent values in the column. [Verified on columns like: State, Sub-Category.] [Damages City: do NOT use there.]",
+    "source": "import pandas as pd\nimport numpy as np\nfrom difflib import get_close_matches\n\ndef clean_text_fuzzy(series, threshold=0.8):\n    \"\"\"Clean text by stripping whitespace and fixing typos using fuzzy matching against the most frequent values in the column.\"\"\"\n    if not isinstance(series, pd.Series):\n        return str(series).strip()\n    \n    # Strip whitespace first\n    s = series.astype(str).str.strip()\n    \n    # Get the most common values (candidates for correct spelling)\n    # We take top 10 unique values as candidates to avoid noise from very rare typos\n    counts = s.value_counts()\n    if len(counts) == 0:\n        return s\n    \n    candidates = counts.head(10).index.tolist()\n    \n    def fix_value(val):\n        val_str = str(val)\n        # If it's already in candidates, keep it\n        if val_str in candidates:\n            return val_str\n        # Try to find a close match among candidates\n        matches = get_close_matches(val_str, candidates, n=1, cutoff=threshold)\n        if matches:\n            return matches[0]\n        return val_str\n    \n    return s.apply(fix_value)",
+    "origin_task": "library_store_g:112",
+    "uses": 0,
+    "retired": true,
+    "history": []
+  },
+  "clean_text_case": {
+    "sig": "clean_text_case(series)",
+    "doc": "Fix case inconsistencies (e.g., 'PAPER' -> 'Paper', 'BINDERS' -> 'Binders') by matching against the most common casing. [Verified on columns like: City, State, Sub-Category.]",
+    "source": "import pandas as pd\nimport numpy as np\nfrom difflib import get_close_matches\n\ndef clean_text_case(series):\n    \"\"\"Fix case inconsistencies (e.g., 'PAPER' -> 'Paper', 'BINDERS' -> 'Binders') by matching against the most common casing.\"\"\"\n    if not isinstance(series, pd.Series):\n        val = str(series).strip()\n        # Simple heuristic: if there's a match in lower case that is more common, use it? \n        # Actually, better to rely on the fuzzy logic which handles case-insensitive matching usually.\n        # But get_close_matches is case-sensitive by default. Let's normalize for comparison.\n        return val\n    \n    s = series.astype(str).str.strip()\n    \n    # Get most common values (candidates)\n    counts = s.value_counts()\n    candidates = counts.head(10).index.tolist()\n    \n    def fix_case(val):\n        val_str = str(val)\n        if val_str in candidates:\n            return val_str\n        \n        # Try case-insensitive matching against candidates\n        val_lower = val_str.lower()\n        best_match = None\n        max_ratio = 0.85\n        \n        for cand in candidates:\n            cand_lower = cand.lower()\n            ratio = get_close_matches(val_lower, [cand_lower], n=1, cutoff=max_ratio)\n            if ratio:\n                # Return the candidate with the original casing (from the data's majority)\n                return cand \n        \n        return val_str\n\n    return s.apply(fix_case)",
+    "origin_task": "library_store_g:112",
+    "uses": 0,
+    "retired": false,
+    "history": []
+  }
+}
