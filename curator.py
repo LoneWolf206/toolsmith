@@ -13,8 +13,12 @@ Rules:
                 After admitting, retire existing tools it dominates on the full pool.
   same name  -> champion vs challenger: replace only if it beats the champion by
                 >= MARGIN on >= MIN_WINS sampled tasks and is not worse on any of them.
+                If it loses that contest but still beats the library's current best
+                (e.g. it is a specialist for a different column), it is admitted under a
+                new name (clean_state -> clean_state_v2) instead of being thrown away.
 """
 import pickle
+import re
 import subprocess
 import sys
 import tempfile
@@ -125,6 +129,12 @@ def annotate(doc, u, pool):
     return base + note
 
 
+def rename_tool(source, sig, old, new):
+    """Rename a tool everywhere in its own source (definition and recursive calls)."""
+    pat = rf"\b{re.escape(old)}\b"
+    return re.sub(pat, new, source), re.sub(pat, new, sig)
+
+
 class Curator:
     def __init__(self, library, pool, seed=0, verbose=True):
         self.lib, self.pool, self.verbose = library, pool, verbose
@@ -170,7 +180,15 @@ class Curator:
                 self._log(f"   ^ REPLACED {name}: beat champion on {wins}/{SAMPLE_SIZE} sampled tasks")
                 return "replaced"
             self._log(f"   - kept champion {name} (challenger wins={wins}, worse={worse})")
-            return "lost_to_champion"
+            # The challenger may still be a useful specialist: try it under a new name.
+            k = 2
+            while f"{name}_v{k}" in self.lib.tools:
+                k += 1
+            new = f"{name}_v{k}"
+            source, sig = rename_tool(cand["source"], cand["sig"], name, new)
+            cand = {**cand, "name": new, "source": source, "sig": sig}
+            name = new
+            u = utilities(run_tool(name, source, self.lib.all_source(), self.pool), self.pool)
 
         best = self.best_existing()
         wins = int(np.sum(u[S] >= best[S] + MARGIN))
