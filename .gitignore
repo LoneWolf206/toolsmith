@@ -1,5 +1,6 @@
 .venv/
-data/
+data/*
+!data/real/
 __pycache__/
 .ipynb_checkpoints/
 logs/
