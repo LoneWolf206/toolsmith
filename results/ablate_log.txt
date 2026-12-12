@@ -1,0 +1,45 @@
+[00:52:54] ============================================================
+ABLATION RUN STARTED
+[00:52:54] START make variants
+[00:52:54] DONE  make variants (0 min)
+[00:52:54] START test H2 without typo list
+[01:18:19] DONE  test H2 without typo list (25 min)
+[01:18:19] START test H2 without typo list or state names
+[01:42:02] DONE  test H2 without typo list or state names (24 min)
+[01:42:02] START summary
+[01:42:04] ===== with_library_h2_notypos.csv vs with_library_h2.csv =====
+baseline: ['with_library_h2.csv']
+library:  ['with_library_h2_notypos.csv']
+Paired test tasks: 60
+
+metric                      baseline   library     diff
+repair_rate                    0.829     0.829   -0.000   (n=60)
+repair_dates                   0.937     0.937   +0.000   (n=54)
+repair_category_typos          0.570     0.568   -0.002   (n=49)
+repair_missing_sentinel        0.990     0.990   +0.000   (n=52)
+damage_rate                   0.0001    0.0001
+success                         100%      100%
+
+Repair difference (library - baseline): -0.000  95% CI [-0.001, -0.000]
+Per task: 0 wins, 0 losses, 60 ties (|diff| <= 0.02)
+VERDICT: library hurts (the 95% CI is entirely below 0)
+
+[01:42:05] ===== with_library_h2_nostates.csv vs with_library_h2.csv =====
+baseline: ['with_library_h2.csv']
+library:  ['with_library_h2_nostates.csv']
+Paired test tasks: 60
+
+metric                      baseline   library     diff
+repair_rate                    0.829     0.814   -0.015   (n=60)
+repair_dates                   0.937     0.937   +0.000   (n=54)
+repair_category_typos          0.570     0.520   -0.050   (n=49)
+repair_missing_sentinel        0.990     0.990   +0.000   (n=52)
+damage_rate                   0.0001    0.0001
+success                         100%      100%
+
+Repair difference (library - baseline): -0.015  95% CI [-0.025, -0.006]
+Per task: 0 wins, 11 losses, 49 ties (|diff| <= 0.02)
+VERDICT: library hurts (the 95% CI is entirely below 0)
+
+[01:42:05] DONE  summary (0 min)
+[01:42:05] ALL DONE
