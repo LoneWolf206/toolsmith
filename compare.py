@@ -21,6 +21,8 @@ n = len(m)
 print(f"Paired test tasks: {n}\n")
 print(f"{'metric':<26}{'baseline':>10}{'library':>10}{'diff':>9}")
 for col in ["repair_rate", "repair_dates", "repair_category_typos", "repair_missing_sentinel"]:
+    if f"{col}_base" not in m or f"{col}_lib" not in m:   # real-data results have no per-type columns
+        continue
     both = m[[f"{col}_base", f"{col}_lib"]].dropna()
     b, l = both[f"{col}_base"].mean(), both[f"{col}_lib"].mean()
     print(f"{col:<26}{b:>10.3f}{l:>10.3f}{l - b:>+9.3f}   (n={len(both)})")

@@ -1,0 +1,41 @@
+[02:27:10] ============================================================
+REAL-DATA RUN STARTED
+[02:27:10] START hospital baseline
+[03:33:55] DONE  hospital baseline (67 min)
+[03:33:55] START hospital frozen H2
+[05:11:58] DONE  hospital frozen H2 (98 min)
+[05:11:58] START beers baseline
+[05:27:12] DONE  beers baseline (15 min)
+[05:27:12] START beers frozen H2
+[05:54:17] DONE  beers frozen H2 (27 min)
+[05:54:17] START summary
+[05:54:19] ===== hospital: frozen H2 vs baseline =====
+baseline: ['real_hospital_baseline.csv']
+library:  ['real_hospital_h2frozen.csv']
+Paired test tasks: 30
+
+metric                      baseline   library     diff
+repair_rate                    0.196     0.089   -0.108   (n=30)
+damage_rate                   0.0349    0.0595
+success                          87%       83%
+
+Repair difference (library - baseline): -0.108  95% CI [-0.186, -0.029]
+Per task: 7 wins, 18 losses, 5 ties (|diff| <= 0.02)
+VERDICT: library hurts (the 95% CI is entirely below 0)
+
+[05:54:20] ===== beers: frozen H2 vs baseline =====
+baseline: ['real_beers_baseline.csv']
+library:  ['real_beers_h2frozen.csv']
+Paired test tasks: 30
+
+metric                      baseline   library     diff
+repair_rate                    0.171     0.355   +0.184   (n=30)
+damage_rate                   0.0129    0.0271
+success                         100%       93%
+
+Repair difference (library - baseline): +0.184  95% CI [+0.037, +0.331]
+Per task: 19 wins, 6 losses, 5 ties (|diff| <= 0.02)
+VERDICT: library helps (the 95% CI is entirely above 0)
+
+[05:54:20] DONE  summary (0 min)
+[05:54:20] ALL DONE
